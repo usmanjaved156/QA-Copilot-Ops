@@ -22,6 +22,7 @@ htmlcov/
 *.db
 *.sqlite3
 data/runtime/
+reports/
 
 # IDE & OS metadata
 .vscode/

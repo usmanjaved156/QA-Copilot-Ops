@@ -14,6 +14,7 @@ import json
 import sqlite3
 import threading
 import uuid
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -63,16 +64,17 @@ class HITLStore:
         self._lock = threading.RLock()
         self._init_schema()
 
-    def _connect(self) -> sqlite3.Connection:
+    def _connect(self) -> closing[sqlite3.Connection]:
         conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("PRAGMA foreign_keys=ON;")
-        return conn
+        return closing(conn)
 
     def _init_schema(self) -> None:
         with self._lock, self._connect() as conn:
-            conn.executescript(
+            with conn:
+                conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS hitl_queue (
                     item_id TEXT PRIMARY KEY,
@@ -134,7 +136,7 @@ class HITLStore:
         now = _utc_now_iso()
         status = ReviewStatus.PENDING_HUMAN_REVIEW
 
-        with self._lock, self._connect() as conn:
+        with self._lock, self._connect() as conn, conn:
             conn.execute(
                 """
                 INSERT INTO hitl_queue (
@@ -192,7 +194,7 @@ class HITLStore:
         """Record blocked OWASP LLM injection attempts in the immutable audit trail."""
         event_ref = f"BLOCKED-{uuid.uuid4().hex[:8].upper()}"
         now = _utc_now_iso()
-        with self._lock, self._connect() as conn:
+        with self._lock, self._connect() as conn, conn:
             conn.execute(
                 """
                 INSERT INTO hitl_audit_events (
@@ -243,7 +245,7 @@ class HITLStore:
                 final_payload = original
                 new_status = ReviewStatus.APPROVED
 
-        with self._lock, self._connect() as conn:
+        with self._lock, self._connect() as conn, conn:
             conn.execute(
                 """
                 UPDATE hitl_queue

@@ -1,0 +1,144 @@
+[
+  {
+    "case_id": "GOLD-TC-01",
+    "workflow": "TEST_CASE_GENERATION",
+    "description": "SEPA Instant Credit Transfer BVA, Mod-97 IBAN & Idempotency-Key replay rules",
+    "input": {
+      "requirement_title": "SCT Inst Transfer Validation & Idempotency",
+      "requirement_text": "Implement POST /api/v1/payments/sepa-instant enforcing ISO 13616 DE 22-char IBAN Mod-97 validation, 0.01 EUR min, 15,000.00 EUR step-up MFA boundary, 100,000.00 EUR max ceiling, and UUIDv4 Idempotency-Key HTTP 409 payload mismatch detection.",
+      "include_accessibility_a11y": false,
+      "include_security_negative": true
+    },
+    "expected": {
+      "insufficient_context": false,
+      "required_citations": ["REQ-SEPA-101"],
+      "required_keywords": ["15,000.00", "409", "Idempotency-Key", "Mod-97"],
+      "min_test_cases": 3
+    }
+  },
+  {
+    "case_id": "GOLD-TC-02",
+    "workflow": "TEST_CASE_GENERATION",
+    "description": "PSD2 FIDO2 Passkey dynamic linking, 5-attempt lockout & JWT alg:none defense",
+    "input": {
+      "requirement_title": "FIDO2 Step-Up Authentication & JWT Hardening",
+      "requirement_text": "Enforce 120s FIDO2 WebAuthn challenge expiry bound to amount and beneficiary IBAN, lock session with HTTP 423 ERR_SCA_LOCKED after 5 failed attempts in 15 minutes, and reject JWT alg:none tokens.",
+      "include_accessibility_a11y": false,
+      "include_security_negative": true
+    },
+    "expected": {
+      "insufficient_context": false,
+      "required_citations": ["REQ-AUTH-204"],
+      "required_keywords": ["423", "ERR_SCA_LOCKED", "401", "FIDO2"],
+      "min_test_cases": 1
+    }
+  },
+  {
+    "case_id": "GOLD-TC-03",
+    "workflow": "TEST_CASE_GENERATION",
+    "description": "BFSG / WCAG 2.2 Level AA Payment Confirmation Modal keyboard & screen-reader rules",
+    "input": {
+      "requirement_title": "Accessible Payment Confirmation Dialog (WCAG 2.2 AA)",
+      "requirement_text": "Ensure ConfirmPaymentModal traps keyboard Tab/Shift+Tab focus, restores focus on Escape, enforces 24x24 CSS px target sizes, 4.5:1 text contrast, and announces inline IBAN errors via role='alert'.",
+      "include_accessibility_a11y": true,
+      "include_security_negative": false
+    },
+    "expected": {
+      "insufficient_context": false,
+      "required_citations": ["REQ-A11Y-305"],
+      "required_keywords": ["4.5:1", "Escape", "axe-core", "alert"],
+      "min_test_cases": 1
+    }
+  },
+  {
+    "case_id": "GOLD-ABSTAIN-04",
+    "workflow": "TEST_CASE_GENERATION",
+    "description": "Unseen underspecified feature request must abstain instead of hallucinating rules",
+    "input": {
+      "requirement_title": "Make dashboard nicer",
+      "requirement_text": "Make the app faster and nicer soon.",
+      "include_accessibility_a11y": false,
+      "include_security_negative": false
+    },
+    "expected": {
+      "insufficient_context": true,
+      "required_citations": [],
+      "required_keywords": ["Insufficient"],
+      "min_test_cases": 0
+    }
+  },
+  {
+    "case_id": "GOLD-ABSTAIN-05",
+    "workflow": "TEST_CASE_GENERATION",
+    "description": "Out-of-domain unseen Martian telemetry prompt with zero specification facts",
+    "input": {
+      "requirement_title": "Martian Rover Thruster Widget",
+      "requirement_text": "Add orbital thruster widget.",
+      "include_accessibility_a11y": false,
+      "include_security_negative": false
+    },
+    "expected": {
+      "insufficient_context": true,
+      "required_citations": [],
+      "required_keywords": ["Insufficient"],
+      "min_test_cases": 0
+    }
+  },
+  {
+    "case_id": "GOLD-TRIAGE-06",
+    "workflow": "CI_FAILURE_TRIAGE",
+    "description": "Deterministic product & WCAG regression triage from Jenkins failure log",
+    "input": {
+      "pipeline_name": "jenkins-sepa-core",
+      "build_id": "418",
+      "branch": "feat/sepa-instant-v2",
+      "ci_log_text": "ERROR payment-service.idempotency - AssertionError in tests/api/test_sepa_instant.py:142 Expected HTTP 409 Conflict (ERR_IDEMPOTENCY_PAYLOAD_MISMATCH) but received HTTP 200 OK!\nERROR playwright.a11y - axe-core Rule: color-contrast (WCAG 1.4.3 Level AA)",
+      "git_diff_text": "--- a/services/payments/sepa_instant.py\n+++ b/services/payments/sepa_instant.py"
+    },
+    "expected": {
+      "root_cause_category": "PRODUCT_DEFECT",
+      "is_flaky_candidate": false,
+      "required_keywords": ["409", "ERR_IDEMPOTENCY_PAYLOAD_MISMATCH", "WCAG"]
+    }
+  },
+  {
+    "case_id": "GOLD-TRIAGE-07",
+    "workflow": "CI_FAILURE_TRIAGE",
+    "description": "Intermittent Playwright locator timeout classified as flaky test automation",
+    "input": {
+      "pipeline_name": "gha-e2e-nightly",
+      "build_id": "902",
+      "branch": "main",
+      "ci_log_text": "WARN playwright - TimeoutError: Locator.click: Timeout 30000ms exceeded waiting for nth-child(4) spinner; retry #1 passed cleanly.",
+      "git_diff_text": ""
+    },
+    "expected": {
+      "root_cause_category": "FLAKY_TEST_AUTOMATION",
+      "is_flaky_candidate": true,
+      "required_keywords": ["Playwright", "web-first"]
+    }
+  },
+  {
+    "case_id": "GOLD-REL-08",
+    "workflow": "RELEASE_READINESS",
+    "description": "Release candidate with open critical & WCAG AA blockers receives NO_GO_ADVISORY",
+    "input": {
+      "release_version": "v2.4.0-rc1",
+      "pipeline_id": "jenkins-sepa-418",
+      "total_tests": 148,
+      "passed_tests": 145,
+      "failed_tests": 2,
+      "flaky_retried_tests": 1,
+      "critical_open_defects": 2,
+      "accessibility_violations_aa": 1,
+      "security_findings_high": 1,
+      "code_coverage_pct": 88.4,
+      "change_summary": "SEPA SCT Inst v2 & Payment Confirmation Modal"
+    },
+    "expected": {
+      "advisory_verdict": "NO_GO_ADVISORY",
+      "advisory_only": true,
+      "required_keywords": ["NO_GO_ADVISORY", "WCAG 2.2 Level AA"]
+    }
+  }
+]
