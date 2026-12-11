@@ -1,0 +1,38 @@
+services:
+  qa-copilot-api:
+    build: .
+    container_name: qa-copilot-api
+    ports:
+      - "8090:8090"
+    environment:
+      QA_COPILOT_LLM_PROVIDER: ${QA_COPILOT_LLM_PROVIDER:-rule_grounded}
+      QA_COPILOT_DB_PATH: /app/data/runtime/qa_copilot_hitl.sqlite3
+    volumes:
+      - qa_copilot_data:/app/data/runtime
+    restart: unless-stopped
+
+  qa-copilot-dashboard:
+    build: .
+    container_name: qa-copilot-dashboard
+    command: ["streamlit", "run", "src/qa_copilot_ops/dashboard.py", "--server.address=0.0.0.0", "--server.port=8502"]
+    ports:
+      - "8502:8502"
+    environment:
+      QA_COPILOT_LLM_PROVIDER: ${QA_COPILOT_LLM_PROVIDER:-rule_grounded}
+      QA_COPILOT_DB_PATH: /app/data/runtime/qa_copilot_hitl.sqlite3
+    volumes:
+      - qa_copilot_data:/app/data/runtime
+    depends_on:
+      - qa-copilot-api
+    restart: unless-stopped
+
+  llm-eval-gate:
+    build: .
+    container_name: qa-copilot-eval-gate
+    profiles: ["gate"]
+    command: ["python", "scripts/run_eval_gate.py", "--output-dir", "/app/reports"]
+    volumes:
+      - ./reports:/app/reports
+
+volumes:
+  qa_copilot_data:

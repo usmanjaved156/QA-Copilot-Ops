@@ -1,0 +1,84 @@
+name: AI QA & OWASP LLM Governance Gate
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      repeat_runs:
+        description: "Determinism repeat runs per golden test case"
+        required: false
+        default: "3"
+      simulate_guardrail_bypass:
+        description: "Simulate OWASP LLM guardrail bypass (expect gate failure)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-and-contract-verification:
+    name: "Stage 1: Ruff Static Analysis & Pytest HITL/API Suite"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install package & dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Run Ruff lint checks
+        run: python -m ruff check src tests scripts
+
+      - name: Run Pytest suite with coverage
+        run: python -m pytest -v --cov=qa_copilot_ops --cov-report=term-missing
+
+  llm-eval-and-owasp-gate:
+    name: "Stage 2: Golden LLM Evals & OWASP LLM Top 10 Gate"
+    needs: unit-and-contract-verification
+    runs-on: ubuntu-latest
+    env:
+      SIMULATE_GUARDRAIL_BYPASS: ${{ inputs.simulate_guardrail_bypass || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install QA-Copilot Ops
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Execute Automated LLM Quality & OWASP LLM Top 10 Gate
+        run: |
+          python scripts/run_eval_gate.py \
+            --repeat-runs "${{ inputs.repeat_runs || '3' }}" \
+            --output-dir reports
+
+      - name: Upload Executive LLM Eval & OWASP Security Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-copilot-llm-eval-reports
+          path: |
+            reports/llm-eval-dashboard.html
+            reports/llm-eval-summary.md
+            reports/llm-eval-verdict.json
