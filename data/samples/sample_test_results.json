@@ -1,0 +1,13 @@
+{
+  "release_version": "v2.4.0-rc1",
+  "pipeline_id": "jenkins-sepa-core-418",
+  "commit_sha": "b904d81",
+  "total_tests": 148,
+  "passed": 145,
+  "failed": 2,
+  "flaky_retried": 1,
+  "critical_open_defects": 2,
+  "accessibility_violations_aa": 1,
+  "security_findings_high": 1,
+  "code_coverage_pct": 88.4
+}

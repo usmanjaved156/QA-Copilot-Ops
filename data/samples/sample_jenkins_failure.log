@@ -1,0 +1,8 @@
+[2026-12-11T14:22:08.114Z] [Jenkins] Stage: E2E & API Payment Verification (Build #418, Branch: feat/sepa-instant-v2)
+[2026-12-11T14:22:09.002Z] INFO  payment-service.ledger - Processing SCT Inst request debtor=DE89370400440532013000 user=customer.klaus@eurobank.de amount=18500.00 EUR
+[2026-12-11T14:22:09.045Z] WARN  payment-service.auth - Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJrbGF1cyIsInJvbGUiOiJjdXN0b21lciJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c missing X-StepUp-Token
+[2026-12-11T14:22:09.118Z] ERROR payment-service.idempotency - AssertionError in tests/api/test_sepa_instant.py:142
+    Expected HTTP 409 Conflict (ERR_IDEMPOTENCY_PAYLOAD_MISMATCH) on replayed Idempotency-Key 8f14e45f-ceea-467f-a8f3-001122334455 with mutated amount 18500.00 -> 19500.00 EUR, but received HTTP 200 OK!
+[2026-12-11T14:22:11.410Z] ERROR playwright.a11y - Accessibility violation [axe-core] on ConfirmPaymentModal:
+    Rule: color-contrast (WCAG 1.4.3 Level AA) & focus-trap (WCAG 2.1.2) — inline IBAN error banner contrast 2.4:1 (< 4.5:1) and missing role="alert".
+[2026-12-11T14:22:12.004Z] RESULT: BUILD FAILED (2 deterministic product/compliance failures, 0 infra errors)
