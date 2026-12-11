@@ -301,7 +301,17 @@ def main() -> None:
                 f"[{i.status.value}] {i.item_id} — {i.title[:75]} (conf={i.confidence_score})": i.item_id
                 for i in all_items
             }
-            selected_label = st.selectbox("Select Queue Artifact for Human Inspection & Export Gate", list(options.keys()))
+            option_keys = list(options.keys())
+            desired_status = st.query_params.get("item_status", "")
+            default_idx = next(
+                (idx for idx, lbl in enumerate(option_keys) if desired_status and f"[{desired_status}]" in lbl),
+                0,
+            )
+            selected_label = st.selectbox(
+                "Select Queue Artifact for Human Inspection & Export Gate",
+                option_keys,
+                index=default_idx,
+            )
             selected = service.store.get_item(options[selected_label])
             assert selected is not None
 
